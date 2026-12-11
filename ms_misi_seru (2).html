@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MS misi seru</title>
+<style>
+:root{
+  --bg:#060309;
+  --card:rgba(24,8,14,.76);
+  --card-solid:#14060b;
+  --line:rgba(239,68,68,.28);
+  --line-soft:rgba(255,255,255,.10);
+  --txt:#f8fafc;
+  --mut:#fca5a5;
+  --mut2:#9ca3af;
+  --acc:#ef4444;
+  --acc2:#991b1b;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ff2a55;
+  --cyan:#38bdf8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--txt);
+  background:#050207;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ================= ANIMATED DARK HORROR GLOWING BACKGROUND ================= */
+.bg-stage{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(185,28,28,.38) 0%, transparent 48%),
+    radial-gradient(circle at 82% 75%, rgba(127,29,29,.44) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, #09030c 0%, #030104 100%);
+}
+.bg-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(65px);
+  opacity:.58;
+  animation:driftOrb 14s ease-in-out infinite alternate;
+}
+.bg-orb.o1{width:340px;height:340px;background:#dc2626;top:-80px;left:-90px;animation-duration:13s}
+.bg-orb.o2{width:300px;height:300px;background:#7f1d1d;bottom:8%;right:-80px;animation-duration:17s;animation-delay:-4s}
+.bg-orb.o3{width:240px;height:240px;background:#e11d48;top:42%;left:25%;opacity:.34;animation-duration:11s;animation-delay:-2s}
+@keyframes driftOrb{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(28px,-24px,0) scale(1.14)}
+  100%{transform:translate3d(-22px,30px,0) scale(.94)}
+}
+.bg-grid{
+  position:absolute;
+  inset:-50%;
+  background-image:
+    linear-gradient(rgba(239,68,68,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239,68,68,.08) 1px, transparent 1px);
+  background-size:38px 38px;
+  transform:perspective(500px) rotateX(45deg);
+  animation:gridMove 18s linear infinite;
+  opacity:.6;
+}
+@keyframes gridMove{
+  0%{transform:perspective(500px) rotateX(45deg) translateY(0)}
+  100%{transform:perspective(500px) rotateX(45deg) translateY(38px)}
+}
+.bg-vignette{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center, transparent 45%, rgba(0,0,0,.85) 100%);
+}
+.ember{
+  position:absolute;
+  bottom:-20px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#ff3b3b;
+  box-shadow:0 0 10px #ef4444, 0 0 18px #dc2626;
+  animation:riseEmber linear infinite;
+}
+@keyframes riseEmber{
+  0%{transform:translateY(0) scale(.8);opacity:0}
+  20%{opacity:.95}
+  80%{opacity:.6}
+  100%{transform:translateY(-105vh) translateX(22px) scale(1.3);opacity:0}
+}
+
+/* ================= LAYOUT & HEADER ================= */
+#app{
+  max-width:480px;
+  margin:0 auto;
+  min-height:100vh;
+  position:relative;
+  z-index:2;
+  padding-bottom:108px;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px 16px;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(12,4,8,.86);
+  backdrop-filter:blur(14px);
+  box-shadow:0 6px 24px rgba(0,0,0,.5);
+}
+header .t{font-weight:900;font-size:17px;flex:1;line-height:1.15;letter-spacing:.3px}
+header .t small{display:block;font-weight:700;font-size:10px;color:var(--mut);letter-spacing:.7px;margin-top:2px}
+.logo{
+  width:44px;height:44px;flex:none;border-radius:14px;
+  box-shadow:0 0 18px rgba(239,68,68,.6), 0 0 0 1px rgba(248,113,113,.5);
+  border:1px solid rgba(248,113,113,.6);
+  background:linear-gradient(135deg,#ef4444,#7f1d1d);
+  display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;
+  overflow:hidden;
+}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(239,68,68,.16);
+  color:#fecaca;font-size:20px;font-weight:900;cursor:pointer;flex:none;
+}
+.saldo-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  border:1px solid rgba(74,222,128,.55);
+  background:linear-gradient(135deg,rgba(22,101,52,.78),rgba(8,26,16,.95));
+  border-radius:14px;
+  padding:7px 12px;
+  font-weight:900;
+  font-size:12.5px;
+  color:#bbf7d0;
+  box-shadow:0 4px 16px rgba(34,197,94,.28), inset 0 1px 0 rgba(255,255,255,.15);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.saldo-pill:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,197,94,.4)}
+.saldo-pill:active{transform:scale(.96)}
+.saldo-pill .sp-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:blinkDot 1.4s infinite}
+
+/* ================= WALLET HERO CARD ================= */
+.wallet-hero{
+  position:relative;
+  overflow:hidden;
+  border-radius:22px;
+  padding:16px 18px;
+  margin-bottom:14px;
+  background:linear-gradient(135deg, rgba(153,27,27,.46) 0%, rgba(17,6,12,.94) 55%, rgba(6,28,22,.9) 100%);
+  border:1px solid rgba(248,113,113,.5);
+  box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 28px rgba(239,68,68,.2), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.wallet-hero::after{
+  content:"";
+  position:absolute;
+  top:-40%;right:-20%;
+  width:180px;height:180px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(34,197,94,.22) 0%, transparent 70%);
+  pointer-events:none;
+}
+.wallet-main-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:10px 0 12px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:rgba(0,0,0,.38);
+  border:1px solid rgba(255,255,255,.08);
+}
+.wallet-balance-val{
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:-.4px;
+  background:linear-gradient(90deg,#ffffff,#86efac);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+.wallet-prog-track{
+  width:100%;height:8px;border-radius:999px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;margin-top:6px;
+}
+.wallet-prog-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);
+  transition:width .35s ease;
+  box-shadow:0 0 10px rgba(34,197,94,.45);
+}
+
+main{padding:16px}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  margin-bottom:12px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 28px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.glow-card{
+  border:1px solid rgba(248,113,113,.5);
+  background:linear-gradient(145deg,rgba(153,27,27,.36),rgba(18,5,10,.9));
+  box-shadow:0 0 26px rgba(239,68,68,.26), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.nm{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub{color:var(--mut2);font-size:13px;line-height:1.45}
+.chev{color:var(--acc);font-weight:900;font-size:19px}
+
+.badge{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.7px;
+  color:#fecaca;
+  background:rgba(239,68,68,.2);
+  border:1px solid rgba(239,68,68,.45);
+  padding:3px 8px;
+  border-radius:999px;
+  display:inline-block;
+}
+.badge.ok{color:#86efac;background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.42)}
+.badge.warn{color:#fde047;background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.42)}
+.badge.cyan{color:#7dd3fc;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.4)}
+
+.btn{
+  position:relative;
+  overflow:hidden;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  border:1px solid rgba(255,150,150,.5);
+  border-radius:16px;
+  padding:14px 16px;
+  font-size:14.5px;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(135deg,#ef4444 0%,#b91c1c 100%);
+  box-shadow:0 8px 22px rgba(220,38,38,.45), inset 0 1px 0 rgba(255,255,255,.22);
+  cursor:pointer;
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  text-align:center;
+  text-decoration:none;
+}
+.btn::before{
+  content:"";
+  position:absolute;
+  top:0;left:-120%;
+  width:70%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);
+  transform:skewX(-22deg);
+  animation:btnShine 3.6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes btnShine{
+  0%,65%{left:-120%}
+  100%{left:150%}
+}
+.btn:hover:not(:disabled){transform:translateY(-1.5px);filter:brightness(1.07)}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn:disabled{opacity:.42;box-shadow:none;cursor:not-allowed}
+.btn:disabled::before{display:none}
+.btn.sec{
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  color:#fecaca;
+}
+.btn.sec::before{display:none}
+.btn.ok{
+  background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);
+  border-color:rgba(134,239,172,.55);
+  box-shadow:0 8px 22px rgba(34,197,94,.4), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn.tt{
+  background:linear-gradient(135deg,#090d16 0%,#141c2e 55%,#1b1026 100%);
+  border:1px solid rgba(37,244,238,.55);
+  box-shadow:0 6px 18px rgba(37,244,238,.2), 0 4px 14px rgba(254,44,85,.22), inset 0 1px 0 rgba(255,255,255,.15);
+  color:#f0fdfa;
+}
+.tt-badge-icon{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(145deg,#07090f,#151926);
+  border:1px solid rgba(37,244,238,.5);
+  box-shadow:-2px -1px 10px rgba(37,244,238,.28), 2px 2px 10px rgba(254,44,85,.3);
+  display:grid;place-items:center;flex:none;
+  position:relative;
+}
+.tt-badge-icon .tt-num{
+  position:absolute;bottom:-4px;right:-5px;
+  background:linear-gradient(135deg,#ef4444,#991b1b);
+  border:1px solid rgba(255,255,255,.35);
+  color:#fff;font-size:9.5px;font-weight:900;
+  padding:1px 5px;border-radius:999px;
+}
+
+input.in, select.in, textarea.in{
+  width:100%;
+  background:rgba(10,3,7,.82);
+  border:1px solid var(--line);
+  color:var(--txt);
+  border-radius:14px;
+  padding:13px 14px;
+  font-size:14px;
+  outline:none;
+  margin-bottom:12px;
+  font-family:inherit;
+}
+input.in:focus, select.in:focus, textarea.in:focus{
+  border-color:#ef4444;
+  box-shadow:0 0 0 3px rgba(239,68,68,.2);
+}
+label{font-size:12px;font-weight:700;display:block;margin:2px 0 6px;color:#fecaca}
+
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut2);padding:11px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer}
+.tabs button.on{background:rgba(239,68,68,.28);color:#fecaca;outline:1px solid rgba(239,68,68,.55)}
+
+/* ================= TASK ITEMS & REWARDS ================= */
+.task-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.task-pill{
+  border-radius:14px;
+  padding:10px 8px;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  box-shadow:0 4px 12px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08);
+  text-align:center;
+  cursor:pointer;
+  transition:transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.task-pill:hover{
+  transform:translateY(-2px);
+  border-color:rgba(248,113,113,.65);
+  background:linear-gradient(180deg,rgba(239,68,68,.24),rgba(127,29,29,.16));
+  box-shadow:0 6px 16px rgba(239,68,68,.28);
+}
+.task-pill:active{transform:scale(.95)}
+.task-pill.done{
+  border-color:rgba(34,197,94,.55);
+  background:linear-gradient(180deg,rgba(34,197,94,.2),rgba(20,83,45,.16));
+}
+.task-pill .tp-ic{font-size:18px;margin-bottom:2px}
+.task-pill .tp-nm{font-size:11.5px;font-weight:800;color:#fff}
+.task-pill .tp-rp{font-size:11px;font-weight:900;color:#86efac;margin-top:2px}
+
+.vid-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:14px;
+  margin-bottom:12px;
+  transition:.18s;
+}
+.vid-card.all-done{
+  border-color:rgba(34,197,94,.45);
+  background:rgba(12,28,18,.72);
+}
+
+/* ================= UPLOAD & ALERT BOXES ================= */
+.upload-box{
+  position:relative;
+  display:block;
+  border:2px dashed rgba(239,68,68,.55);
+  background:rgba(239,68,68,.09);
+  border-radius:16px;
+  padding:15px;
+  text-align:center;
+  margin:10px 0;
+  cursor:pointer;
+  overflow:hidden;
+  transition:.2s;
+}
+.upload-box.has-file{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.upload-box.err-file{border-color:var(--err);background:rgba(255,42,85,.14)}
+.proof-preview{max-width:100%;max-height:175px;border-radius:12px;margin-top:10px;border:1px solid var(--line);object-fit:contain;position:relative;z-index:2;display:inline-block}
+.alert-banner{border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin:8px 0;line-height:1.45}
+.alert-banner.err{background:rgba(255,42,85,.16);border:1px solid rgba(255,42,85,.5);color:#fecdd3}
+.alert-banner.ok{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#bbf7d0}
+.alert-banner.warn{background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);color:#fef08a}
+
+/* ================= NAVBAR & MODAL ================= */
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:10px 12px 14px;z-index:45;background:linear-gradient(180deg,transparent,#050207 42%)}
+nav .bar{display:flex;gap:4px;border:1px solid var(--line);background:rgba(18,5,10,.96);border-radius:26px;padding:7px;box-shadow:0 -4px 24px rgba(0,0,0,.65)}
+nav button{flex:1;border:0;background:none;color:var(--mut2);padding:8px 2px;border-radius:18px;font-size:11px;font-weight:700;display:grid;gap:3px;justify-items:center;cursor:pointer}
+nav button .e{font-size:18px}
+nav button.on{color:#fecaca;background:rgba(239,68,68,.26);outline:1px solid rgba(239,68,68,.45);box-shadow:0 0 12px rgba(239,68,68,.25)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(5px)}
+.sheet{
+  width:100%;
+  max-width:480px;
+  max-height:92vh;
+  overflow:auto;
+  background:radial-gradient(circle at top, #260812 0%, #0d0408 78%);
+  border:1px solid rgba(239,68,68,.5);
+  border-radius:26px 26px 0 0;
+  padding:20px;
+  box-shadow:0 -10px 42px rgba(220,38,38,.32);
+}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dash-box{
+  background:rgba(24,8,14,.84);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:13px;
+}
+.dash-num{font-size:21px;font-weight:900;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.48);color:#fca5a5;font-size:10.5px;font-weight:800;letter-spacing:.5px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;animation:blinkDot 1.2s infinite}
+@keyframes blinkDot{0%,100%{opacity:1}50%{opacity:.25}}
+
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.filter-row button{
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fecaca;
+  border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;
+}
+.filter-row button.on{background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;border-color:rgba(255,150,150,.5)}
+</style>
+</head>
+<body>
+
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div id="embers"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<div id="app"></div>
+<input type="file" id="global_proof_picker" accept="image/*" style="position:fixed;left:-9999px;top:0;opacity:0" onchange="handleTaskPhotoSelect(this)">
+
+<script>
+const APP_NAME = "MS misi seru";
+const APP_LOGO_URL = "https://res.cloudinary.com/phoimoc4/image/upload/f_auto,q_auto/1000083897";
+const ADMIN_WA_DISPLAY = "+55 31 99003-3447";
+const ADMIN_WA_NUMBER  = "5531990033447";
+const MIN_WITHDRAW     = 10000;
+
+/* Logo TikTok Asli (Cyan + Merah + Putih) */
+function tiktokSvg(size = 22){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:none">
+    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#25F4EE" transform="translate(-0.7,-0.6)"/>
+    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#FE2C55" transform="translate(0.7,0.6)"/>
+    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#FFFFFF"/>
+  </svg>`;
+}
+
+function appLogoHtml(extraStyle = ""){
+  return `<div class="logo" style="${extraStyle}"><img src="${APP_LOGO_URL}" alt="${APP_NAME}" onerror="this.style.display='none';this.parentNode.textContent='MS'"></div>`;
+}
+
+const PROFILE_MISSION = {
+  handle: "@gs_xinter.iid",
+  url: "https://www.tiktok.com/@gs_xinter.iid?_r=1&_t=ZS-9C91S9fx3iy",
+  reward: 1000
+};
+
+const VIDEOS = [
+  { id: 1,  title: "Video TikTok #1",  url: "https://vt.tiktok.com/ZSGjjhAec/" },
+  { id: 2,  title: "Video TikTok #2",  url: "https://vt.tiktok.com/ZSGj2ou36/" },
+  { id: 3,  title: "Video TikTok #3",  url: "https://vt.tiktok.com/ZSGjj8MTb/" },
+  { id: 4,  title: "Video TikTok #4",  url: "https://vt.tiktok.com/ZSGjjR3BP/" },
+  { id: 5,  title: "Video TikTok #5",  url: "https://vt.tiktok.com/ZSGjjBaec/" },
+  { id: 6,  title: "Video TikTok #6",  url: "https://vt.tiktok.com/ZSGjje92C/" },
+  { id: 7,  title: "Video TikTok #7",  url: "https://vt.tiktok.com/ZSGjjjgXJ/" },
+  { id: 8,  title: "Video TikTok #8",  url: "https://vt.tiktok.com/ZSGjjhRVT/" },
+  { id: 9,  title: "Video TikTok #9",  url: "https://vt.tiktok.com/ZSGj2w8eR/" },
+  { id: 10, title: "Video TikTok #10", url: "https://vt.tiktok.com/ZSGjjNws9/" },
+  { id: 11, title: "Video TikTok #11", url: "https://vt.tiktok.com/ZSGj2oP9e/" },
+  { id: 12, title: "Video TikTok #12", url: "https://vt.tiktok.com/ZSGjjHp6g/" },
+  { id: 13, title: "Video TikTok #13", url: "https://vt.tiktok.com/ZSGjjavHS/" },
+  { id: 14, title: "Video TikTok #14", url: "https://vt.tiktok.com/ZSGjjCtY5/" },
+  { id: 15, title: "Video TikTok #15", url: "https://vt.tiktok.com/ZSGjjUB8m/" },
+  { id: 16, title: "Video TikTok #16", url: "https://vt.tiktok.com/ZSGjjH6tR/" },
+  { id: 17, title: "Video TikTok #17", url: "https://vt.tiktok.com/ZSGjj5ttC/" }
+];
+
+const REWARDS = {
+  follow: 1000,
+  like: 1000,
+  save: 1000,
+  comment: 1000
+};
+
+const NEGATIVE_WORDS = [
+  "jelek","buruk","sampah","anjing","anjir","babi","bangsat","kontol","memek","ngentot",
+  "tolol","goblok","bodoh","idiot","bego","scam","penipu","tipu","bohong","palsu",
+  "benci","najis","muak","kampret","brengsek","tai","taik","monyet","setan","iblis",
+  "fuck","shit","bitch","asshole","stupid","trash","fake","bad","hate","sucks","cringe",
+  "parah","zonk","rugi","menyesal","nyesel","sampis","cupu","payah","ampas"
+];
+
+const POSITIVE_HINTS = [
+  "bagus","keren","mantap","semangat","suka","baguss","kerenn","mantapp","sukses",
+  "inspiratif","bermanfaat","terbaik","top","oke","ok","nice","good","great","love",
+  "amazing","cool","awesome","gokil","asik","asyik","seru","lucu","indah","hebat",
+  "kreatif","lanjut","lanjutkan","menyala","teruskan","berkah","rezeki","salut","jos","gacor"
+];
+
+(function initEmbers(){
+  const wrap = document.getElementById("embers");
+  if(!wrap) return;
+  for(let i = 0; i < 24; i++){
+    const e = document.createElement("span");
+    e.className = "ember";
+    e.style.left = (Math.random() * 100).toFixed(1) + "%";
+    e.style.animationDuration = (6 + Math.random() * 9).toFixed(1) + "s";
+    e.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+    const sz = (2 + Math.random() * 3.5).toFixed(1) + "px";
+    e.style.width = sz;
+    e.style.height = sz;
+    wrap.appendChild(e);
+  }
+})();
+
+const STORAGE_KEY = "ms_misi_seru_db_v1";
+
+function defaultDB(){
+  return {
+    currentUser: null,
+    users: {}
+  };
+}
+
+function loadDB(){
+  try{
+    const rawLocal = localStorage.getItem(STORAGE_KEY);
+    if(rawLocal){
+      const parsed = JSON.parse(rawLocal);
+      if(parsed && typeof parsed === "object" && parsed.users) return parsed;
+    }
+  }catch(e){}
+  try{
+    if(window.name && window.name.startsWith("MSDB:")){
+      const parsed = JSON.parse(window.name.slice(5));
+      if(parsed && typeof parsed === "object" && parsed.users) return parsed;
+    }
+  }catch(e){}
+  return defaultDB();
+}
+
+let DB = loadDB();
+
+function saveDB(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }catch(e){}
+  try{ window.name = "MSDB:" + JSON.stringify(DB); }catch(e){}
+}
+
+function getActiveUser(){
+  if(!DB.currentUser) return null;
+  return DB.users[DB.currentUser] || null;
+}
+
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const $ = s => document.querySelector(s);
+
+function escapeHtml(str){
+  return String(str || "")
+    .replace(/&/g,"&amp;")
+    .replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+let view = getActiveUser() ? "home" : "auth";
+let authTab = "login";
+let videoFilter = "all";
+let activeTask = null;
+let wdForm = {
+  danaNumber: "",
+  tiktokAccount: "",
+  amount: "",
+  isPremiumConfirmed: false,
+  msg: "",
+  msgType: ""
+};
+
+function go(v){
+  view = v;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function logout(){
+  DB.currentUser = null;
+  saveDB();
+  view = "auth";
+  render();
+}
+
+function header(title, back){
+  const u = getActiveUser();
+  const mainTitle = title
+    ? escapeHtml(title)
+    : `<span>${APP_NAME}</span><small>MISI TIKTOK · HADIAH SALDO DANA</small>`;
+  return `<header>
+    ${back ? `<button class="icon-btn" onclick="go('${back}')">‹</button>` : appLogoHtml()}
+    <div class="t">${mainTitle}</div>
+    ${u ? `<button class="saldo-pill" onclick="go('withdraw')" title="Tarik Saldo"><span class="sp-dot"></span><span>${rp(u.balance)}</span></button>` : ""}
+  </header>`;
+}
+
+function navbar(){
+  const items = [
+    ["home", "🔥", "Misi"],
+    ["withdraw", "💸", "Tarik Dana"],
+    ["history", "📜", "Riwayat"],
+    ["profile", "👤", "Akun"]
+  ];
+  return `<nav><div class="bar">${items.map(([k, ic, lb]) =>
+    `<button class="${view === k ? 'on' : ''}" onclick="go('${k}')"><span class="e">${ic}</span>${lb}</button>`
+  ).join("")}</div></nav>`;
+}
+
+function authView(){
+  const isReg = authTab === "register";
+  return `<main style="padding-top:26px;text-align:center">
+    <div style="display:grid;place-items:center">${appLogoHtml("width:88px;height:88px;border-radius:24px")}</div>
+    <h1 style="margin:14px 0 4px;font-size:24px;letter-spacing:.6px">${APP_NAME}</h1>
+    <p class="sub" style="margin:0 0 20px">${isReg ? "Daftar akun baru · Username & password tersimpan aman" : "Masuk dengan username & password yang sudah terdaftar"}</p>
+    <div class="card glow-card" style="text-align:left">
+      <div class="tabs">
+        <button class="${!isReg ? 'on' : ''}" onclick="authTab='login';render()">Masuk</button>
+        <button class="${isReg ? 'on' : ''}" onclick="authTab='register';render()">Daftar</button>
+      </div>
+      <label>Username</label>
+      <input class="in" id="auth_user" placeholder="Masukkan username (tanpa spasi)">
+      <label>Password</label>
+      <input class="in" id="auth_pass" type="password" placeholder="Masukkan password">
+      ${isReg ? `<label>Ulangi Password</label><input class="in" id="auth_pass2" type="password" placeholder="Ketik ulang password">` : ""}
+      <div id="auth_err" style="color:#ff5c7c;font-size:13px;min-height:18px;margin-bottom:10px;font-weight:700"></div>
+      <button class="btn" onclick="submitAuth()">${isReg ? "Daftar & Mulai Misi" : "Masuk Sekarang"}</button>
+    </div>
+  </main>`;
+}
+
+function submitAuth(){
+  const rawUser = ($("#auth_user")?.value || "").trim();
+  const key = rawUser.toLowerCase();
+  const pass = $("#auth_pass")?.value || "";
+  const err = $("#auth_err");
+
+  if(!rawUser || rawUser.length < 3){
+    if(err) err.textContent = "Username minimal 3 karakter.";
+    return;
+  }
+  if(!pass || pass.length < 4){
+    if(err) err.textContent = "Password minimal 4 karakter.";
+    return;
+  }
+
+  if(authTab === "register"){
+    const pass2 = $("#auth_pass2")?.value || "";
+    if(pass !== pass2){
+      if(err) err.textContent = "Konfirmasi password tidak cocok.";
+      return;
+    }
+    if(DB.users[key]){
+      if(err) err.textContent = "Username sudah terdaftar! Silakan pilih tab Masuk.";
+      return;
+    }
+    DB.users[key] = {
+      username: rawUser,
+      password: pass,
+      balance: 0,
+      completedTasks: {},
+      usedPhotoHashes: [],
+      history: [],
+      withdrawals: [],
+      createdAt: new Date().toLocaleString("id-ID")
+    };
+    DB.currentUser = key;
+    saveDB();
+    go("home");
+  } else {
+    const u = DB.users[key];
+    if(!u || u.password !== pass){
+      if(err) err.textContent = "Username atau password salah! Pastikan sesuai saat mendaftar.";
+      return;
+    }
+    DB.currentUser = key;
+    saveDB();
+    go("home");
+  }
+}
+
+function homeView(){
+  const u = getActiveUser();
+  const completedCount = Object.keys(u.completedTasks || {}).length;
+  const totalTasks = 1 + VIDEOS.length * 3;
+  const followDone = !!u.completedTasks["follow_profile"];
+  const pctTarget = Math.min(100, Math.round((u.balance / MIN_WITHDRAW) * 100));
+  const sisaTarget = Math.max(0, MIN_WITHDRAW - u.balance);
+
+  const filteredVideos = VIDEOS.filter(v => {
+    const doneAll = u.completedTasks[`v${v.id}_like`] && u.completedTasks[`v${v.id}_save`] && u.completedTasks[`v${v.id}_comment`];
+    if(videoFilter === "todo") return !doneAll;
+    if(videoFilter === "done") return doneAll;
+    return true;
+  });
+
+  return `${header()}<main>
+    <div class="wallet-hero">
+      <div class="row" style="justify-content:space-between">
+        <div class="live-pill"><span class="live-dot"></span><span>HALO, ${escapeHtml(u.username.toUpperCase())}</span></div>
+        <span class="badge ok">${completedCount}/${totalTasks} Misi</span>
+      </div>
+      <div class="wallet-main-row">
+        <div>
+          <div class="sub" style="font-size:11.5px;color:#fecaca;font-weight:700">SALDO AKTIF KAMU</div>
+          <div class="wallet-balance-val">${rp(u.balance)}</div>
+        </div>
+        <button class="btn ok" style="width:auto;padding:11px 16px;font-size:13px" onclick="go('withdraw')">💸 Tarik DANA</button>
+      </div>
+      <div class="row" style="justify-content:space-between;font-size:11.5px">
+        <span style="color:#e2e8f0;font-weight:700">${sisaTarget > 0 ? `Kurang ${rp(sisaTarget)} lagi untuk penarikan` : "Target minimal Rp10.000 tercapai!"}</span>
+        <span style="color:#86efac;font-weight:900">${pctTarget}%</span>
+      </div>
+      <div class="wallet-prog-track"><div class="wallet-prog-fill" style="width:${pctTarget}%"></div></div>
+    </div>
+
+    <div class="card glow-card">
+      <div class="row">
+        <div class="tt-badge-icon">${tiktokSvg(25)}</div>
+        <div class="grow">
+          <div class="nm">${PROFILE_MISSION.handle} <span class="badge warn">1X PER AKUN</span></div>
+          <div class="sub">Follow akun TikTok resmi · Hadiah <b>${rp(PROFILE_MISSION.reward)}</b></div>
+        </div>
+        <span class="badge ${followDone ? 'ok' : ''}">${followDone ? 'SELESAI ✓' : '+' + rp(PROFILE_MISSION.reward)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+        <a class="btn tt" href="${PROFILE_MISSION.url}" target="_blank" rel="noopener noreferrer">${tiktokSvg(18)}<span>Buka Profil</span></a>
+        <button class="btn ${followDone ? 'sec' : 'ok'}" onclick="openTaskModal('follow_profile','follow',0)">${followDone ? 'Sudah Dikirim ✓' : 'Kirim Bukti +Rp1.000'}</button>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:space-between;margin:14px 0 8px">
+      <div class="nm" style="font-size:15.5px">${tiktokSvg(20)}<span>Daftar Misi 17 Video TikTok</span></div>
+      <span class="badge cyan">1 Foto = 1 Misi</span>
+    </div>
+
+    <div class="filter-row">
+      <button class="${videoFilter === 'all' ? 'on' : ''}" onclick="videoFilter='all';render()">Semua Video (${VIDEOS.length})</button>
+      <button class="${videoFilter === 'todo' ? 'on' : ''}" onclick="videoFilter='todo';render()">Belum Selesai</button>
+      <button class="${videoFilter === 'done' ? 'on' : ''}" onclick="videoFilter='done';render()">Sudah Selesai</button>
+    </div>
+
+    ${filteredVideos.map(v => {
+      const dLike = !!u.completedTasks[`v${v.id}_like`];
+      const dSave = !!u.completedTasks[`v${v.id}_save`];
+      const dComm = !!u.completedTasks[`v${v.id}_comment`];
+      const allDone = dLike && dSave && dComm;
+      return `<div class="vid-card ${allDone ? 'all-done' : ''}">
+        <div class="row">
+          <div class="tt-badge-icon">${tiktokSvg(23)}<span class="tt-num">#${v.id}</span></div>
+          <div class="grow">
+            <div class="nm">${v.title} ${allDone ? '<span class="badge ok">LENGKAP ✓</span>' : ''}</div>
+            <div class="sub" style="font-size:12px">${v.url}</div>
+          </div>
+          <a class="btn tt" style="width:auto;padding:9px 12px;font-size:12.5px" href="${v.url}" target="_blank" rel="noopener noreferrer">${tiktokSvg(15)}<span>Tonton</span></a>
+        </div>
+        <div class="task-grid">
+          <div class="task-pill ${dLike ? 'done' : ''}" onclick="openTaskModal('v${v.id}_like','like',${v.id})">
+            <div class="tp-ic">${dLike ? '✅' : '❤️'}</div>
+            <div class="tp-nm">Like</div>
+            <div class="tp-rp">${dLike ? 'Selesai' : '+' + rp(REWARDS.like)}</div>
+          </div>
+          <div class="task-pill ${dSave ? 'done' : ''}" onclick="openTaskModal('v${v.id}_save','save',${v.id})">
+            <div class="tp-ic">${dSave ? '✅' : '🔖'}</div>
+            <div class="tp-nm">Save</div>
+            <div class="tp-rp">${dSave ? 'Selesai' : '+' + rp(REWARDS.save)}</div>
+          </div>
+          <div class="task-pill ${dComm ? 'done' : ''}" onclick="openTaskModal('v${v.id}_comment','comment',${v.id})">
+            <div class="tp-ic">${dComm ? '✅' : '💬'}</div>
+            <div class="tp-nm">Komen</div>
+            <div class="tp-rp">${dComm ? 'Selesai' : '+' + rp(REWARDS.comment)}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join("") || '<div class="card" style="text-align:center"><div class="sub">Tidak ada video di filter ini.</div></div>'}
+  </main>`;
+}
+
+function openTaskModal(taskKey, type, videoId){
+  const u = getActiveUser();
+  if(!u) return;
+
+  if(u.completedTasks && u.completedTasks[taskKey]){
+    const titleAlready = type === "follow"
+      ? `Follow ${PROFILE_MISSION.handle} Sudah Pernah Dikirim!`
+      : `Misi Ini Sudah Pernah Dikerjakan!`;
+    modal(`
+      <div class="row" style="gap:10px;margin-bottom:8px">
+        <div class="tt-badge-icon">${tiktokSvg(24)}</div>
+        <div>
+          <span class="badge warn">DETEKSI DUPLIKAT</span>
+          <h3 style="margin:4px 0 0;color:#fde047;font-size:17px">${titleAlready}</h3>
+        </div>
+      </div>
+      <div class="alert-banner warn">
+        Sistem mendeteksi akun <b>${escapeHtml(u.username)}</b> sudah pernah mengirim dan menerima hadiah untuk misi ini. ${type === "follow" ? "Misi Follow hanya berlaku 1 kali per akun." : "Setiap misi hanya dapat diklaim 1 kali."}
+      </div>
+      <button class="btn" onclick="closeModal()">Mengerti</button>
+    `);
+    return;
+  }
+
+  const videoObj = videoId ? VIDEOS.find(x => x.id === videoId) : null;
+  const targetUrl = type === "follow" ? PROFILE_MISSION.url : (videoObj ? videoObj.url : PROFILE_MISSION.url);
+  const reward = REWARDS[type];
+  const labelMap = {
+    follow: `Follow Akun ${PROFILE_MISSION.handle}`,
+    like: `Like ${videoObj ? videoObj.title : ''}`,
+    save: `Save / Favorit ${videoObj ? videoObj.title : ''}`,
+    comment: `Komentar Positif ${videoObj ? videoObj.title : ''}`
+  };
+
+  activeTask = {
+    taskKey,
+    type,
+    videoId,
+    title: labelMap[type],
+    url: targetUrl,
+    reward,
+    photoDataUrl: null,
+    photoHash: "",
+    photoName: "",
+    commentText: "",
+    errorMsg: "",
+    loadingPhoto: false
+  };
+
+  const picker = document.getElementById("global_proof_picker");
+  if(picker) picker.value = "";
+  renderTaskModal();
+}
+
+function triggerProofPicker(){
+  const picker = document.getElementById("global_proof_picker");
+  if(!picker) return;
+  picker.value = "";
+  picker.click();
+}
+
+function computePhotoSignature(img, file){
+  try{
+    const c = document.createElement("canvas");
+    c.width = 24;
+    c.height = 24;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 24, 24);
+    const data = ctx.getImageData(0, 0, 24, 24).data;
+    let sig = "";
+    for(let i = 0; i < data.length; i += 16){
+      const lum = Math.round((data[i] + data[i+1] + data[i+2]) / 3);
+      sig += lum.toString(16).padStart(2, "0");
+    }
+    return `${img.naturalWidth || img.width}x${img.naturalHeight || img.height}_${sig}`;
+  }catch(e){
+    return `${file.name}_${file.size}_${file.lastModified}`;
+  }
+}
+
+function handleTaskPhotoSelect(input){
+  if(!activeTask || !input.files || !input.files[0]) return;
+  const file = input.files[0];
+  activeTask.loadingPhoto = true;
+  activeTask.errorMsg = "";
+  renderTaskModal();
+
+  const reader = new FileReader();
+  reader.onerror = () => {
+    if(!activeTask) return;
+    activeTask.loadingPhoto = false;
+    activeTask.errorMsg = "Gagal membaca file gambar. Coba pilih foto screenshot yang lain.";
+    renderTaskModal();
+  };
+  reader.onload = ev => {
+    if(!activeTask) return;
+    const rawUrl = ev.target.result;
+    const img = new Image();
+    img.onerror = () => {
+      if(!activeTask) return;
+      activeTask.loadingPhoto = false;
+      activeTask.photoDataUrl = rawUrl;
+      activeTask.photoName = file.name;
+      activeTask.photoHash = `${file.name}_${file.size}_${file.lastModified}`;
+      renderTaskModal();
+    };
+    img.onload = () => {
+      if(!activeTask) return;
+      const hash = computePhotoSignature(img, file);
+      const u = getActiveUser();
+      const usedHashes = (u && Array.isArray(u.usedPhotoHashes)) ? u.usedPhotoHashes : [];
+
+      let previewUrl = rawUrl;
+      try{
+        const maxW = 540;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        previewUrl = c.toDataURL("image/jpeg", 0.72);
+      }catch(e){}
+
+      activeTask.loadingPhoto = false;
+      activeTask.photoDataUrl = previewUrl;
+      activeTask.photoName = file.name;
+      activeTask.photoHash = hash;
+
+      if(usedHashes.includes(hash)){
+        activeTask.errorMsg = "⚠️ Sistem mendeteksi foto bukti ini SUDAH PERNAH dipakai pada misi sebelumnya! Wajib gunakan 1 foto screenshot berbeda untuk setiap misi.";
+      } else {
+        activeTask.errorMsg = "";
+      }
+      renderTaskModal();
+    };
+    img.src = rawUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function analyzeCommentSentiment(text){
+  const clean = String(text || "").trim();
+  if(clean.length < 4){
+    return { ok: false, reason: "Komentar terlalu singkat. Tulis komentar positif yang jelas (minimal 4 karakter)." };
+  }
+  const lower = clean.toLowerCase();
+  for(const bad of NEGATIVE_WORDS){
+    const regex = new RegExp(`\\b${bad}\\b`, "i");
+    if(regex.test(lower) || lower.includes(bad)){
+      return {
+        ok: false,
+        reason: `Sistem mendeteksi kata negatif ("${bad}"). Komentar wajib berisi dukungan atau pujian yang positif!`
+      };
+    }
+  }
+  const hasPositive = POSITIVE_HINTS.some(w => lower.includes(w));
+  if(!hasPositive && clean.split(/\s+/).length < 2){
+    return {
+      ok: false,
+      reason: "Komentar terdeteksi kurang jelas/netral. Tambahkan kalimat pujian atau dukungan positif (contoh: 'Keren banget videonya, semangat terus!')."
+    };
+  }
+  return { ok: true };
+}
+
+function renderTaskModal(){
+  if(!activeTask) return;
+  const hasPhoto = !!activeTask.photoDataUrl;
+  const isDuplicatePhoto = !!activeTask.errorMsg && activeTask.errorMsg.includes("SUDAH PERNAH");
+
+  modal(`
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
+      <div class="row" style="gap:10px">
+        <div class="tt-badge-icon">${tiktokSvg(24)}</div>
+        <div>
+          <h3 style="margin:0;font-size:17px">${escapeHtml(activeTask.title)}</h3>
+          <div class="sub" style="font-size:12px;margin-top:2px">Buka TikTok → Kerjakan → Unggah 1 Foto Bukti</div>
+        </div>
+      </div>
+      <span class="badge ok" style="font-size:12px">+${rp(activeTask.reward)}</span>
+    </div>
+
+    <a class="btn tt" style="margin-top:12px" href="${activeTask.url}" target="_blank" rel="noopener noreferrer">
+      ${tiktokSvg(19)}<span>Buka Link TikTok Sekarang</span>
+    </a>
+
+    ${activeTask.type === "comment" ? `
+      <div style="margin-top:12px">
+        <label>Tulis Isi Komentar Positif yang Kamu Kirim di TikTok</label>
+        <textarea class="in" id="task_comment_in" rows="2" placeholder="Contoh: Keren banget kontennya, semangat terus berkarya!" oninput="if(activeTask)activeTask.commentText=this.value">${escapeHtml(activeTask.commentText)}</textarea>
+      </div>
+    ` : ""}
+
+    <div class="upload-box ${isDuplicatePhoto ? 'err-file' : (hasPhoto ? 'has-file' : '')}" onclick="triggerProofPicker()">
+      ${activeTask.loadingPhoto
+        ? `<div class="nm" style="color:#fde047;justify-content:center">⏳ Memuat foto bukti...</div>`
+        : (hasPhoto
+          ? `<div class="nm" style="color:${isDuplicatePhoto ? '#ff5c7c' : 'var(--ok)'};justify-content:center">
+              ${isDuplicatePhoto ? '❌ Foto Ganda Terdeteksi (Ganti Foto Lain)' : '✅ Foto Bukti Masuk & Siap Diverifikasi'}
+             </div>
+             <div class="sub" style="font-size:11.5px;margin-top:2px">${escapeHtml(activeTask.photoName)} · Ketuk untuk ganti foto</div>
+             <img class="proof-preview" src="${activeTask.photoDataUrl}" alt="Bukti Pengerjaan">`
+          : `<div class="nm" style="color:#fde047;justify-content:center">📎 Ketuk di Sini untuk Pilih 1 Foto Bukti</div>
+             <div class="sub" style="margin-top:4px">Wajib 1 foto berbeda per misi (sistem mendeteksi foto ganda otomatis)</div>`
+        )
+      }
+    </div>
+
+    ${activeTask.errorMsg ? `<div class="alert-banner err">${escapeHtml(activeTask.errorMsg)}</div>` : ""}
+
+    <button class="btn ok" onclick="verifyAndSubmitTask()">Verifikasi & Klaim ${rp(activeTask.reward)}</button>
+    <button class="btn sec" style="margin-top:8px" onclick="closeModal()">Batal</button>
+  `);
+}
+
+function verifyAndSubmitTask(){
+  if(!activeTask) return;
+  const u = getActiveUser();
+  if(!u) return;
+
+  if(u.completedTasks[activeTask.taskKey]){
+    activeTask.errorMsg = "Misi ini sudah pernah diselesaikan oleh akunmu.";
+    renderTaskModal();
+    return;
+  }
+
+  if(!activeTask.photoDataUrl){
+    activeTask.errorMsg = "Silakan pilih 1 foto bukti pengerjaan terlebih dahulu!";
+    renderTaskModal();
+    return;
+  }
+
+  if((u.usedPhotoHashes || []).includes(activeTask.photoHash)){
+    activeTask.errorMsg = "⚠️ Ditolak! Foto bukti ini sudah pernah digunakan di pengerjaan lain. Harus 1 foto untuk 1 misi.";
+    renderTaskModal();
+    return;
+  }
+
+  if(activeTask.type === "comment"){
+    const commentCheck = analyzeCommentSentiment(activeTask.commentText);
+    if(!commentCheck.ok){
+      activeTask.errorMsg = "⚠️ " + commentCheck.reason;
+      renderTaskModal();
+      return;
+    }
+  }
+
+  u.balance = Number(u.balance || 0) + activeTask.reward;
+  u.completedTasks[activeTask.taskKey] = {
+    at: new Date().toLocaleString("id-ID"),
+    reward: activeTask.reward,
+    photoHash: activeTask.photoHash
+  };
+  u.usedPhotoHashes.push(activeTask.photoHash);
+  u.history.unshift({
+    id: "MS-" + Date.now().toString().slice(-6),
+    title: activeTask.title,
+    reward: activeTask.reward,
+    comment: activeTask.commentText || "",
+    at: new Date().toLocaleString("id-ID")
+  });
+
+  saveDB();
+  const earned = activeTask.reward;
+  const doneTitle = activeTask.title;
+  activeTask = null;
+
+  modal(`
+    <div style="text-align:center;padding:8px 0">
+      <div style="width:64px;height:64px;border-radius:20px;margin:0 auto 12px;background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.5);display:grid;place-items:center;font-size:32px;color:#22c55e">✓</div>
+      <h3 style="margin:0 0 6px;font-size:20px;color:#fff">Bukti Terverifikasi!</h3>
+      <div class="sub" style="margin-bottom:12px">${escapeHtml(doneTitle)}</div>
+      <div style="font-size:28px;font-weight:900;color:#86efac;margin-bottom:14px">+${rp(earned)}</div>
+      <div class="alert-banner ok">Saldo otomatis bertambah menjadi <b>${rp(u.balance)}</b> dan tersimpan permanen di akunmu!</div>
+      <button class="btn ok" style="margin-top:10px" onclick="closeModal();render()">Lanjut Misi Berikutnya</button>
+    </div>
+  `);
+}
+
+function withdrawView(){
+  const u = getActiveUser();
+  const canWithdraw = u.balance >= MIN_WITHDRAW;
+  const kurang = Math.max(0, MIN_WITHDRAW - u.balance);
+
+  return `${header("Tarik Saldo DANA")}<main>
+    <div class="wallet-hero">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="sub" style="color:#fecaca;font-weight:700">Saldo Tersedia untuk Penarikan</div>
+          <div class="wallet-balance-val" style="margin-top:2px">${rp(u.balance)}</div>
+        </div>
+        <span class="badge ${canWithdraw ? 'ok' : 'warn'}">Min. ${rp(MIN_WITHDRAW)}</span>
+      </div>
+      <div class="alert-banner ${canWithdraw ? 'ok' : 'warn'}" style="margin-top:10px;margin-bottom:0">
+        ${canWithdraw
+          ? "✅ Saldo sudah memenuhi syarat minimal Rp10.000! Isi form di bawah dengan akun DANA Premium."
+          : `🔒 Penarikan terkunci! Saldo kamu baru ${rp(u.balance)}. Kumpulkan <b>${rp(kurang)}</b> lagi agar mencapai minimal <b>${rp(MIN_WITHDRAW)}</b>.`
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="nm" style="margin-bottom:8px">💸 Form Penarikan DANA (Wajib Premium)</div>
+      <div class="alert-banner err" style="margin-bottom:12px">
+        ⚠️ <b>SYARAT WAJIB:</b> Akun DANA penerima <b>WAJIB DANA PREMIUM</b>. Pastikan nama akun TikTok sesuai dengan yang dipakai mengerjakan misi.
+      </div>
+
+      <label>Nomor Pembayaran DANA (Wajib DANA Premium)</label>
+      <input class="in" id="wd_dana" type="tel" ${canWithdraw ? "" : "disabled"} placeholder="Contoh: 081234567890" value="${escapeHtml(wdForm.danaNumber)}" oninput="wdForm.danaNumber=this.value">
+
+      <label>Nama / Username Akun TikTok yang Dipakai Misi</label>
+      <input class="in" id="wd_tiktok" ${canWithdraw ? "" : "disabled"} placeholder="Contoh: @username_tiktok_kamu" value="${escapeHtml(wdForm.tiktokAccount)}" oninput="wdForm.tiktokAccount=this.value">
+
+      <label>Nominal Penarikan (Minimal ${rp(MIN_WITHDRAW)})</label>
+      <input class="in" id="wd_amount" type="number" min="${MIN_WITHDRAW}" max="${u.balance}" ${canWithdraw ? "" : "disabled"} placeholder="Minimal 10000" value="${escapeHtml(wdForm.amount)}" oninput="wdForm.amount=this.value">
+
+      <div style="display:flex;align-items:flex-start;gap:10px;margin:4px 0 12px;cursor:pointer" onclick="${canWithdraw ? 'wdForm.isPremiumConfirmed=!wdForm.isPremiumConfirmed;render()' : ''}">
+        <input type="checkbox" ${wdForm.isPremiumConfirmed ? "checked" : ""} ${canWithdraw ? "" : "disabled"} style="margin-top:3px;accent-color:#22c55e;width:18px;height:18px">
+        <span class="sub" style="color:#f8fafc;font-size:12.5px">Saya memastikan nomor DANA di atas sudah berstatus <b>DANA PREMIUM</b> dan siap menerima transfer.</span>
+      </div>
+
+      ${wdForm.msg ? `<div class="alert-banner ${wdForm.msgType === 'ok' ? 'ok' : 'err'}">${escapeHtml(wdForm.msg)}</div>` : ""}
+
+      <button class="btn ok" ${canWithdraw ? "" : "disabled"} onclick="processWithdraw()">
+        ${canWithdraw ? "Tarik Saldo & Kirim Otomatis ke WA Admin" : `Saldo Belum Cukup (Minimal ${rp(MIN_WITHDRAW)})`}
+      </button>
+      <div class="sub" style="text-align:center;margin-top:8px;font-size:11.5px">
+        Nomor DANA & akun TikTok misi otomatis diteruskan ke WhatsApp Admin (<b>${ADMIN_WA_DISPLAY}</b>)
+      </div>
+    </div>
+
+    ${(u.withdrawals && u.withdrawals.length) ? `
+      <div class="nm" style="margin:14px 0 8px">Riwayat Penarikan Saldo</div>
+      ${u.withdrawals.map(w => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <div class="nm">${rp(w.amount)}</div>
+            <span class="badge ok">TERKIRIM KE WA</span>
+          </div>
+          <div class="sub" style="margin-top:4px">DANA Premium: <b>${escapeHtml(w.danaNumber)}</b> · TikTok: <b>${escapeHtml(w.tiktokAccount)}</b></div>
+          <div class="sub" style="font-size:11.5px;margin-top:2px">${escapeHtml(w.at)}</div>
+        </div>
+      `).join("")}
+    ` : ""}
+  </main>`;
+}
+
+function processWithdraw(){
+  const u = getActiveUser();
+  if(!u) return;
+
+  if(u.balance < MIN_WITHDRAW){
+    wdForm.msg = `Penarikan ditolak! Saldo minimal harus ${rp(MIN_WITHDRAW)}.`;
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+
+  const dana = (wdForm.danaNumber || "").trim();
+  const tiktok = (wdForm.tiktokAccount || "").trim();
+  const nominal = Math.floor(Number(wdForm.amount || 0));
+
+  if(!dana || dana.replace(/\D/g, "").length < 9){
+    wdForm.msg = "Masukkan nomor DANA Premium yang valid (minimal 9 digit).";
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+  if(!tiktok || tiktok.length < 2){
+    wdForm.msg = "Masukkan nama akun TikTok yang digunakan mengerjakan misi.";
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+  if(isNaN(nominal) || nominal < MIN_WITHDRAW){
+    wdForm.msg = `Nominal penarikan minimal ${rp(MIN_WITHDRAW)}!`;
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+  if(nominal > u.balance){
+    wdForm.msg = `Saldo tidak mencukupi! Saldo kamu saat ini ${rp(u.balance)}.`;
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+  if(!wdForm.isPremiumConfirmed){
+    wdForm.msg = "Centang konfirmasi bahwa akun DANA penerima wajib DANA PREMIUM.";
+    wdForm.msgType = "err";
+    render();
+    return;
+  }
+
+  u.balance -= nominal;
+  const wdRecord = {
+    id: "WD-" + Date.now().toString().slice(-6),
+    danaNumber: dana,
+    tiktokAccount: tiktok,
+    amount: nominal,
+    at: new Date().toLocaleString("id-ID")
+  };
+  u.withdrawals.unshift(wdRecord);
+  saveDB();
+
+  const waMessage =
+`Halo Admin MS misi seru, saya mengajukan penarikan saldo:
+• ID Penarikan: ${wdRecord.id}
+• Username Web: ${u.username}
+• Nomor DANA (PREMIUM): ${dana}
+• Akun TikTok Misi: ${tiktok}
+• Nominal Tarik: ${rp(nominal)}
+• Sisa Saldo Web: ${rp(u.balance)}
+• Waktu: ${wdRecord.at}`;
+
+  const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+
+  wdForm.amount = "";
+  wdForm.msg = `Penarikan ${rp(nominal)} berhasil diproses! Saldo otomatis berkurang menjadi ${rp(u.balance)} dan data diteruskan ke WhatsApp Admin.`;
+  wdForm.msgType = "ok";
+  render();
+
+  try{
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  }catch(e){}
+
+  modal(`
+    <div style="text-align:center">
+      <div style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.45);display:grid;place-items:center;font-size:28px;color:#22c55e">💸</div>
+      <h3 style="margin:0 0 6px">Penarikan Berhasil!</h3>
+      <div class="sub">Saldo otomatis berkurang <b>-${rp(nominal)}</b></div>
+      <div class="card" style="text-align:left;margin-top:12px">
+        <div class="sub">Nomor DANA Premium: <b style="color:#fff">${escapeHtml(dana)}</b></div>
+        <div class="sub" style="margin-top:4px">Akun TikTok Misi: <b style="color:#fff">${escapeHtml(tiktok)}</b></div>
+        <div class="sub" style="margin-top:4px">Sisa Saldo Sekarang: <b style="color:#86efac">${rp(u.balance)}</b></div>
+      </div>
+      <a class="btn ok" href="${waUrl}" target="_blank" rel="noopener noreferrer">Kirim Laporan ke WA Admin (${ADMIN_WA_DISPLAY})</a>
+      <button class="btn sec" style="margin-top:8px" onclick="closeModal()">Tutup</button>
+    </div>
+  `);
+}
+
+function historyView(){
+  const u = getActiveUser();
+  const list = u.history || [];
+  return `${header("Riwayat Misi")}<main>
+    ${list.length ? list.map(h => `
+      <div class="card row">
+        <div class="tt-badge-icon" style="width:40px;height:40px">${tiktokSvg(20)}</div>
+        <div class="grow">
+          <div class="nm">${escapeHtml(h.title)}</div>
+          <div class="sub" style="font-size:12px">${escapeHtml(h.at)}${h.comment ? ` · "${escapeHtml(h.comment)}"` : ""}</div>
+        </div>
+        <span class="badge ok">+${rp(h.reward)}</span>
+      </div>
+    `).join("") : '<div class="card" style="text-align:center;padding:34px 16px"><div class="sub">Belum ada misi yang diselesaikan. Yuk kerjakan misi di tab Misi!</div></div>'}
+  </main>`;
+}
+
+function profileView(){
+  const u = getActiveUser();
+  const completedCount = Object.keys(u.completedTasks || {}).length;
+  return `${header("Akun Saya")}<main>
+    <div class="card glow-card" style="text-align:center">
+      <div style="display:grid;place-items:center">${appLogoHtml("width:74px;height:74px;border-radius:22px")}</div>
+      <h2 style="margin:10px 0 2px;font-size:20px">${escapeHtml(u.username)}</h2>
+      <div class="sub">Terdaftar: ${escapeHtml(u.createdAt || "-")}</div>
+      <div class="dash-grid" style="margin-top:14px;margin-bottom:0;text-align:left">
+        <div class="dash-box">
+          <div class="sub" style="font-size:11.5px">Saldo Tersimpan</div>
+          <div class="dash-num" style="color:#86efac;font-size:18px">${rp(u.balance)}</div>
+        </div>
+        <div class="dash-box">
+          <div class="sub" style="font-size:11.5px">Misi Selesai</div>
+          <div class="dash-num" style="font-size:18px">${completedCount} Misi</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="nm" style="margin-bottom:6px">Aturan Sistem ${APP_NAME}</div>
+      <div class="sub" style="line-height:1.6">
+        • Follow <b>${PROFILE_MISSION.handle}</b>: <b>Rp1.000</b> (maksimal 1x per akun).<br>
+        • Like 1 Video TikTok: <b>Rp1.000</b> · Save 1 Video: <b>Rp1.000</b>.<br>
+        • Komentar Positif 1 Video: <b>Rp1.000</b> (komentar negatif ditolak otomatis).<br>
+        • Bukti wajib <b>1 foto berbeda untuk 1 misi</b>.<br>
+        • Penarikan minimal <b>Rp10.000</b> ke <b>DANA PREMIUM</b>.
+      </div>
+    </div>
+    <button class="btn sec" onclick="logout()">Keluar dari Akun</button>
+  </main>`;
+}
+
+function modal(html){
+  closeModal();
+  const d = document.createElement("div");
+  d.className = "modal";
+  d.id = "modal";
+  d.onclick = e => { if(e.target === d) closeModal(); };
+  d.innerHTML = `<div class="sheet">${html}</div>`;
+  document.body.appendChild(d);
+}
+
+function closeModal(){
+  const m = $("#modal");
+  if(m) m.remove();
+}
+
+function render(){
+  const appEl = document.getElementById("app");
+  if(!appEl) return;
+  const u = getActiveUser();
+  if(!u && view !== "auth") view = "auth";
+  const views = {
+    auth: authView,
+    home: homeView,
+    withdraw: withdrawView,
+    history: historyView,
+    profile: profileView
+  };
+  appEl.innerHTML = (views[view] || homeView)() + (view === "auth" ? "" : navbar());
+}
+
+render();
+</script>
+</body>
+</html>
